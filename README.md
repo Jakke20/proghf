@@ -1,0 +1,2 @@
+# proghf
+Reversi megvalósítása
