@@ -35,12 +35,12 @@ public class ReversiFrame extends JFrame implements PropertyChangeListener{
 
         // Fő üzenet/soron lévő játékos
         statusLabel = new JLabel(motor.getUzenet(), JLabel.CENTER);
-        statusLabel.setFont(new Font("SansSerif", Font.BOLD, 18));
+        statusLabel.setFont(new Font("Times New Roman", Font.BOLD, 18));
         statusPanel.add(statusLabel, BorderLayout.NORTH);
 
         // Pontszám
         scoreLabel = new JLabel("", JLabel.CENTER);
-        scoreLabel.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        scoreLabel.setFont(new Font("Times new Roman", Font.PLAIN, 14));
         statusPanel.add(scoreLabel, BorderLayout.SOUTH);
         
         add(statusPanel, BorderLayout.NORTH);

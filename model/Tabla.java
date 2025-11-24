@@ -21,7 +21,7 @@ public class Tabla {
                 mezok[i][j] = URES;
             }
         }
-        // Kezdőállás (mint a C++ kódban):
+        // Kezdőállás:
         // 3,3(W), 4,4(W), 3,4(B), 4,3(B)
         mezok[3][3] = FEHER;
         mezok[4][4] = FEHER;
@@ -47,9 +47,9 @@ public class Tabla {
         return db;
     }
 
-    // A C++ `helyesLepes` logika megvalósítása
+    // A Helyes lépés logikájának a megvalósítása
     public boolean helyesLepes(int sor, int oszl, int jatekosSzine) {
-        if (sor < 0 || sor >= MERET || oszl < 0 || oszl >= MERET || mezok[sor][oszl] != URES) {
+        if (mezok[sor][oszl] != URES) {
             return false;
         }
 

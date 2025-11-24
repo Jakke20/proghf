@@ -88,14 +88,13 @@ public class JatekMotor {
     public Jatekos getJatekos2() { return jatekos2; }
     public String getUzenet() { return uzenet; }
     
-    // Figyelő hozzáadása a View komponensek hívják
+    // Figyelő hozzáadása a View komponensek majd meghívják
     public void addPropertyChangeListener(PropertyChangeListener pcl) {
         support.addPropertyChangeListener(pcl);
     }
 
     // Értesítés
     private void ertesitView() {
-        // A propertyName lehet bármilyen string, de a null jelzi, hogy az egész objektum változott.
         support.firePropertyChange(null, null, null);
     }
 

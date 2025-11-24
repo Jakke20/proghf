@@ -18,7 +18,7 @@ public class TablaPanel extends JPanel implements PropertyChangeListener {
         this.motor = motor;
         motor.addPropertyChangeListener(this); // Feliratkozás az állapotváltozásokra
         // Controller hozzáadása, ami kezeli az egérkattintásokat
-        this.addMouseListener(new ReversiController(motor, this)); 
+        this.addMouseListener(new ReversiController(motor, this));
         this.setBackground(new Color(0, 100, 0)); // Zöld háttér
     }
 

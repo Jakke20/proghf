@@ -18,7 +18,7 @@ public class Main {
         // Játék logikai motor létrehozása
         final JatekMotor motor = new JatekMotor(nev1, nev2);
 
-        // A GUI indítása a Swing eseménykezelő szálon (kötelező Swing/AWT-nél)
+        // A GUI indítása a Swing eseménykezelő szálon
         SwingUtilities.invokeLater(new Runnable() {
             @Override
             public void run() {
