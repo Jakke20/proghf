@@ -8,17 +8,17 @@ import javax.swing.JPanel;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.util.Observable;
-import java.util.Observer;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeEvent;
 
-public class ReversiFrame extends JFrame implements Observer {
+public class ReversiFrame extends JFrame implements PropertyChangeListener{
     private JatekMotor motor;
     private JLabel statusLabel;
     private JLabel scoreLabel;
 
     public ReversiFrame(JatekMotor motor) {
         this.motor = motor;
-        motor.addObserver(this);
+        motor.addPropertyChangeListener(this);
 
         setTitle("Reversi Othello");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -49,12 +49,12 @@ public class ReversiFrame extends JFrame implements Observer {
         setLocationRelativeTo(null); // Középre helyezés
         setVisible(true);
         
-        update(motor, null); // Kezdő állapot megjelenítése
+        motor.kezdoAllapotMegjelenitese();; // Kezdő állapot megjelenítése
     }
 
     // Frissítés a Model változásakor
     @Override
-    public void update(Observable o, Object arg) {
+    public void propertyChange(PropertyChangeEvent evt) {
         // Pontszámok frissítése
         int psz1 = motor.getTabla().szamol(Tabla.FEKETE);
         int psz2 = motor.getTabla().szamol(Tabla.FEHER);

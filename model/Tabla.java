@@ -1,3 +1,5 @@
+package model;
+
 public class Tabla {
     public static final int MERET = 8;
     public static final int URES = 0;

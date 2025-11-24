@@ -8,15 +8,15 @@ import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
-import java.util.Observable;
-import java.util.Observer;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
 
-public class TablaPanel extends JPanel implements Observer {
+public class TablaPanel extends JPanel implements PropertyChangeListener {
     private JatekMotor motor;
 
     public TablaPanel(JatekMotor motor) {
         this.motor = motor;
-        motor.addObserver(this); // Feliratkozás az állapotváltozásokra
+        motor.addPropertyChangeListener(this); // Feliratkozás az állapotváltozásokra
         // Controller hozzáadása, ami kezeli az egérkattintásokat
         this.addMouseListener(new ReversiController(motor, this)); 
         this.setBackground(new Color(0, 100, 0)); // Zöld háttér
@@ -30,7 +30,7 @@ public class TablaPanel extends JPanel implements Observer {
         // Szebb rajzolás érdekében
         g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         
-        int meret = motor.getTabla().MERET;
+        int meret = Tabla.MERET;
         int mezoMeret = Math.min(getWidth(), getHeight()) / meret;
         Tabla tabla = motor.getTabla();
 
@@ -65,9 +65,10 @@ public class TablaPanel extends JPanel implements Observer {
         return Math.min(getWidth(), getHeight()) / Tabla.MERET;
     }
 
-    // Frissítés kérése a Model változásakor
+    // Frissítés a Model változásakor (Observer helyett PropertyChangeListener)
     @Override
-    public void update(Observable o, Object arg) {
-        repaint();
+    public void propertyChange(PropertyChangeEvent evt) {
+        // A Model (JatekMotor) változott! Kérjük a View frissítését.
+        repaint(); 
     }
 }

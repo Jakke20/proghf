@@ -1,13 +1,15 @@
 package model;
 
-import java.util.Observable;
+import java.beans.PropertyChangeSupport;
+import java.beans.PropertyChangeListener;
 
-public class JatekMotor extends Observable {
+public class JatekMotor {
     private Tabla tabla;
     private Jatekos jatekos1;
     private Jatekos jatekos2;
     private Jatekos aktJatekos;
     private String uzenet;
+    private PropertyChangeSupport support;
 
     public JatekMotor(String nev1, String nev2) {
         tabla = new Tabla();
@@ -16,6 +18,7 @@ public class JatekMotor extends Observable {
         jatekos2 = new Jatekos(nev2, Tabla.FEHER);
         aktJatekos = jatekos1;
         uzenet = "Kezdés: " + aktJatekos.getNev() + " következik.";
+        support = new PropertyChangeSupport(this);
     }
 
     // Megkeresi, van-e érvényes lépése az adott színnek
@@ -70,9 +73,9 @@ public class JatekMotor extends Observable {
         int psz2 = tabla.szamol(jatekos2.getSzin());
 
         if (psz1 > psz2) {
-            uzenet = "JÁTÉK VÉGE! " + jatekos1.getNev() + " nyert " + psz1 + "-" + psz2 + "eredménnyel.";
+            uzenet = "JÁTÉK VÉGE! " + jatekos1.getNev() + " nyert " + psz1 + "-" + psz2 + " eredménnyel.";
         } else if (psz2 > psz1) {
-            uzenet = "JÁTÉK VÉGE! " + jatekos2.getNev() + " nyert " + psz2 + "-" + psz1 + "eredménnyel.";
+            uzenet = "JÁTÉK VÉGE! " + jatekos2.getNev() + " nyert " + psz2 + "-" + psz1 + " eredménnyel.";
         } else {
             uzenet = "JÁTÉK VÉGE! Döntetlen: " + psz1 + "-" + psz2 + '.';
         }
@@ -85,9 +88,19 @@ public class JatekMotor extends Observable {
     public Jatekos getJatekos2() { return jatekos2; }
     public String getUzenet() { return uzenet; }
     
-    // Értesíti az Observereket (View)
+    // Figyelő hozzáadása a View komponensek hívják
+    public void addPropertyChangeListener(PropertyChangeListener pcl) {
+        support.addPropertyChangeListener(pcl);
+    }
+
+    // Értesítés
     private void ertesitView() {
-        setChanged(); 
-        notifyObservers();
+        // A propertyName lehet bármilyen string, de a null jelzi, hogy az egész objektum változott.
+        support.firePropertyChange(null, null, null);
+    }
+
+    //Kezdeti állapot megjelenítésének kényszerítése a View-ra.
+    public void kezdoAllapotMegjelenitese() {
+        ertesitView();
     }
 }

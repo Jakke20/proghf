@@ -1,4 +1,6 @@
+package model;
 // Használja a Tabla konstansait (FEKETE, FEHER) a karakter helyett.
+
 public class Jatekos extends Szemely {
     private final int szin; 
 
