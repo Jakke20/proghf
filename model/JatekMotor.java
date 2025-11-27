@@ -1,17 +1,21 @@
 package model;
 
+// Változtatások értesítésére Observer helyett (elavult API)
 import java.beans.PropertyChangeSupport;
 import java.beans.PropertyChangeListener;
 
+// A játék logikáját megvalósító JátékMotor osztály
 public class JatekMotor {
-    private Tabla tabla;
-    private Jatekos jatekos1;
-    private Jatekos jatekos2;
-    private Jatekos aktJatekos;
-    private String uzenet;
-    private PropertyChangeSupport support;
+    private Tabla tabla;        // Egy tábla
+    private Jatekos jatekos1;   // Első Játékos
+    private Jatekos jatekos2;   // Második Játékos
+    private Jatekos aktJatekos; // Éppen soron következő aktuális játékos
+    private String uzenet;      // Üzenet amit szeretnénk adni/kiíratni
+    private PropertyChangeSupport support;// Változtatásokról értesítő változó
 
+    // Konstruktor
     public JatekMotor(String nev1, String nev2) {
+        // Új tábla létrehozása
         tabla = new Tabla();
         // Fekete (1. játékos) kezd
         jatekos1 = new Jatekos(nev1, Tabla.FEKETE); 
@@ -68,7 +72,9 @@ public class JatekMotor {
         ertesitView();
     }
     
+    // Játék vége állapotok
     private void jatekVege() {
+        // Végeredmény pontszámai
         int psz1 = tabla.szamol(jatekos1.getSzin());
         int psz2 = tabla.szamol(jatekos2.getSzin());
 
@@ -88,17 +94,18 @@ public class JatekMotor {
     public Jatekos getJatekos2() { return jatekos2; }
     public String getUzenet() { return uzenet; }
     
-    // Figyelő hozzáadása a View komponensek majd meghívják
+    // Figyelő hozzáadása, hogy a View komponensek majd meghívhassák
     public void addPropertyChangeListener(PropertyChangeListener pcl) {
         support.addPropertyChangeListener(pcl);
     }
 
     // Értesítés
     private void ertesitView() {
+        // Jelzi hogy, az objektum változott
         support.firePropertyChange(null, null, null);
     }
 
-    //Kezdeti állapot megjelenítésének kényszerítése a View-ra.
+    // Kezdeti állapot megjelenítésének kényszerítése a View-ra.
     public void kezdoAllapotMegjelenitese() {
         ertesitView();
     }

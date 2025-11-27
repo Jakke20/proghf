@@ -5,11 +5,19 @@ import view.ReversiFrame;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
+// Main osztály a Reversi-t mint alkalmazást indítja
 public class Main {
     public static void main(String[] args) {
-        // Játékos nevek bekérése grafikus ablakon
-        String nev1 = JOptionPane.showInputDialog(null, "Add meg az első játékos nevét (B):", "Játékos név", JOptionPane.QUESTION_MESSAGE);
-        String nev2 = JOptionPane.showInputDialog(null, "Add meg a második játékos nevét (W):", "Játékos név", JOptionPane.QUESTION_MESSAGE);
+        // Játékos nevek bekérése grafikus ablakon (JOptionPane)
+        String nev1 = JOptionPane.showInputDialog(null,
+            "Add meg az első játékos nevét (B):",
+            "Játékos név",
+            JOptionPane.QUESTION_MESSAGE);
+        
+        String nev2 = JOptionPane.showInputDialog(null,
+            "Add meg a második játékos nevét (W):", 
+            "Játékos név", 
+            JOptionPane.QUESTION_MESSAGE);
 
         // Alapértelmezett nevek beállítása, ha a felhasználó üresen hagyja/mégse-t nyom
         if (nev1 == null || nev1.trim().isEmpty()) nev1 = "Fekete Játékos";

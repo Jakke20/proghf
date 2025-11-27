@@ -11,7 +11,10 @@ import java.awt.RenderingHints;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 
+// TablaPanel osztály, mely a Tábla grafikus megjelenítésére szolgáló JPanel
+// Implementálja a PropertyChangeListener interfészt hogy reagáljon a JátékMotor változásaira
 public class TablaPanel extends JPanel implements PropertyChangeListener {
+    // Referencia a játék logikájára
     private JatekMotor motor;
 
     public TablaPanel(JatekMotor motor) {
@@ -19,42 +22,47 @@ public class TablaPanel extends JPanel implements PropertyChangeListener {
         motor.addPropertyChangeListener(this); // Feliratkozás az állapotváltozásokra
         // Controller hozzáadása, ami kezeli az egérkattintásokat
         this.addMouseListener(new ReversiController(motor, this));
-        this.setBackground(new Color(0, 100, 0)); // Zöld háttér
+        this.setBackground(new Color(0, 90, 0)); // Zöld háttér
     }
 
     // Minden frissítésnél újrarajzolja a panelt
     @Override
     protected void paintComponent(Graphics g) {
-        super.paintComponent(g);
+        super.paintComponent(g); // Meghívja az ősosztály rajzoló metódusát
         Graphics2D g2d = (Graphics2D) g;
-        // Szebb rajzolás érdekében
+        // Szebb rajzolás érdekében (simább körvonalak és vonalak érdekében)
         g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         
-        int meret = Tabla.MERET;
+        int meret = Tabla.MERET; // A tábla mérete (8)
+        // Egy mező méretének kiszámítása a panel aktuális mérete alapján
         int mezoMeret = Math.min(getWidth(), getHeight()) / meret;
-        Tabla tabla = motor.getTabla();
+        Tabla tabla = motor.getTabla(); // Lekérjük az aktuális táblaállapotot a Modelből
 
         // 1. Tábla rács rajzolása
         g2d.setColor(Color.BLACK);
+        // Végigiterálunk a rács 0-tól 8-ig terjedő vonalain
         for (int i = 0; i <= meret; i++) {
-            g2d.drawLine(i * mezoMeret, 0, i * mezoMeret, meret * mezoMeret); // Függőleges vonalak
-            g2d.drawLine(0, i * mezoMeret, meret * mezoMeret, i * mezoMeret); // Vízszintes vonalak
+            // Függőleges vonalak: x pozíció = i * mezoMeret
+            g2d.drawLine(i * mezoMeret, 0, i * mezoMeret, meret * mezoMeret);
+            // Vízszintes vonalak: y pozíció = i * mezoMeret
+            g2d.drawLine(0, i * mezoMeret, meret * mezoMeret, i * mezoMeret);
         }
 
         // 2. Korongok rajzolása
         for (int i = 0; i < meret; i++) {
             for (int j = 0; j < meret; j++) {
-                int szin = tabla.getMezo(i, j);
-                int x = j * mezoMeret + mezoMeret / 10;
-                int y = i * mezoMeret + mezoMeret / 10;
-                int korongMeret = mezoMeret - mezoMeret / 5;
+                int szin = tabla.getMezo(i, j); // Lekérjük a mező tartalmát
+                // Korong pozíciójának és méretének kiszámítása
+                int x = j * mezoMeret + mezoMeret / 10; // X pozíció + kis margó
+                int y = i * mezoMeret + mezoMeret / 10; // Y pozíció + kis margó
+                int korongMeret = mezoMeret - mezoMeret / 5; // A korong mérete
 
                 if (szin == Tabla.FEKETE) {
-                    g2d.setColor(Color.BLACK);
-                    g2d.fillOval(x, y, korongMeret, korongMeret);
+                    g2d.setColor(Color.BLACK); // Fekete szín beállítása
+                    g2d.fillOval(x, y, korongMeret, korongMeret); // Fekete korong rajzolása
                 } else if (szin == Tabla.FEHER) {
-                    g2d.setColor(Color.WHITE);
-                    g2d.fillOval(x, y, korongMeret, korongMeret);
+                    g2d.setColor(Color.WHITE); // Fehér szín beállítása
+                    g2d.fillOval(x, y, korongMeret, korongMeret); // Fehér korong rajzolása
                 }
             }
         }
@@ -65,10 +73,10 @@ public class TablaPanel extends JPanel implements PropertyChangeListener {
         return Math.min(getWidth(), getHeight()) / Tabla.MERET;
     }
 
-    // Frissítés a Model változásakor (Observer helyett PropertyChangeListener)
+    // Frissítés a Model változásakor
     @Override
     public void propertyChange(PropertyChangeEvent evt) {
-        // A Model (JatekMotor) változott! Kérjük a View frissítését.
+        // A Model változására a repaint() meghívja a paintComponent() metódust
         repaint(); 
     }
 }

@@ -6,6 +6,7 @@ import view.TablaPanel;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
+// ReversiController osztály az egér kattintások kezelésére 
 public class ReversiController extends MouseAdapter {
     private JatekMotor motor;
     private TablaPanel tablaPanel;
