@@ -1,10 +1,12 @@
 package view;
 
-import model.JatekMotor;
-import model.Tabla;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+
+import model.JatekMotor;
+import model.Tabla;
+
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Font;

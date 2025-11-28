@@ -1,9 +1,11 @@
 package view;
 
+import javax.swing.JPanel;
+
+import controller.ReversiController;
 import model.JatekMotor;
 import model.Tabla;
-import controller.ReversiController;
-import javax.swing.JPanel;
+
 import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Graphics2D;

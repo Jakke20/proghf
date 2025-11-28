@@ -1,9 +1,10 @@
 package main;
 
-import model.JatekMotor;
-import view.ReversiFrame;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
+
+import model.JatekMotor;
+import view.ReversiFrame;
 
 // Main osztály a Reversi-t mint alkalmazást indítja
 public class Main {
