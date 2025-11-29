@@ -1,0 +1,105 @@
+@startuml Reversi_Részletes_MVC
+
+' Beállítások: A privát mezők és metódusok láthatósága
+hide fields
+hide methods
+skinparam classAttributeIconSize 0
+
+' --- 1. Model Layer (Logika és Adat) ---
+package "1. Model" {
+    class Szemely {
+        - nev : String
+        + Szemely(nev)
+        + getNev() : String
+    }
+    
+    class Jatekos {
+        - szin : int
+        + Jatekos(nev, szin)
+        + getSzin() : int
+        + getSzinNev() : String
+    }
+    
+    class Tabla {
+        - mezok[8][8] : int
+        + Tabla()
+        + getMezo(sor, oszl) : int
+        + szamol(szin) : int
+        + helyesLepes(sor, oszl, szin) : boolean
+        + lehelyez(sor, oszl, szin) : void
+    }
+    
+    class JatekMotor {
+        - tabla : Tabla
+        - jatekos1 : Jatekos
+        - jatekos2 : Jatekos
+        - aktJatekos : Jatekos
+        - uzenet : String
+        
+        + JatekMotor(nev1, nev2)
+        + getTabla() : Tabla
+        + getAktJatekos() : Jatekos
+        + getUzenet() : String
+        + lep(sor, oszl) : void
+        + vanHelyesLepes(szin) : boolean
+        + addPropertyChangeListener(pcl) : void
+        + kezdoAllapotMegjelenitese() : void
+    }
+}
+
+' --- 2. View Layer (Megjelenítés) ---
+package "2. View" {
+    class ReversiFrame {
+        - motor : JatekMotor
+        - statusLabel : JLabel
+        - scoreLabel : JLabel
+        + ReversiFrame(motor)
+        + propertyChange(evt) : void
+    }
+    
+    class TablaPanel {
+        - motor : JatekMotor
+        + TablaPanel(motor)
+        + getMezoMeret() : int
+        # paintComponent(g) : void
+        + propertyChange(evt) : void
+    }
+}
+
+' --- 3. Controller Layer (Input Kezelés) ---
+package "3. Controller" {
+    class ReversiController {
+        - motor : JatekMotor
+        - tablaPanel : TablaPanel
+        + ReversiController(motor, tablaPanel)
+        + mouseClicked(e) : void
+    }
+}
+
+' --- 4. Main Layer (Indítás) ---
+package "4. Main" {
+    class Main {
+        {static} + main(args[]) : void
+    }
+}
+
+' --- Kapcsolatok és Függőségek ---
+
+' Öröklődés
+Jatekos --|> Szemely
+
+' Implementáció (A View figyeli a Model-t)
+ReversiFrame ..|> java.beans.PropertyChangeListener
+TablaPanel ..|> java.beans.PropertyChangeListener
+
+' Aggregáció/Asszociáció (Tartalmazás)
+JatekMotor "1" *-- "1" Tabla : táblát tartalmaz
+JatekMotor "1" -- "2" Jatekos : játékosokat tartalmaz
+
+ReversiFrame *-- TablaPanel : tartalmazza a panelt
+ReversiFrame -- JatekMotor : figyeli
+
+ReversiController -- JatekMotor : vezérli a motort
+ReversiController -- TablaPanel : használja a panel méretét
+
+@enduml
