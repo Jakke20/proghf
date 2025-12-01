@@ -1,9 +1,13 @@
-@startuml Reversi_Részletes_MVC
+@startuml Reversi_UML
 
-' Beállítások: A privát mezők és metódusok láthatósága
-hide fields
-hide methods
+' Beállítások
+hide empty members
 skinparam classAttributeIconSize 0
+skinparam class {
+    BackgroundColor White
+    ArrowColor Black
+    BorderColor Black
+}
 
 ' --- 1. Model Layer (Logika és Adat) ---
 package "1. Model" {
@@ -24,6 +28,7 @@ package "1. Model" {
         - mezok[8][8] : int
         + Tabla()
         + getMezo(sor, oszl) : int
+        + setMezo(sor, oszl, ertek) : void
         + szamol(szin) : int
         + helyesLepes(sor, oszl, szin) : boolean
         + lehelyez(sor, oszl, szin) : void
@@ -37,13 +42,23 @@ package "1. Model" {
         - uzenet : String
         
         + JatekMotor(nev1, nev2)
+        
+        ' --- Getterek ---
         + getTabla() : Tabla
         + getAktJatekos() : Jatekos
         + getUzenet() : String
+        
+        ' --- Játék logika ---
         + lep(sor, oszl) : void
         + vanHelyesLepes(szin) : boolean
-        + addPropertyChangeListener(pcl) : void
         + kezdoAllapotMegjelenitese() : void
+        
+        ' --- File Kezelés (ÚJ) ---
+        + mentes(file : File) : void
+        {static} + betoltes(file : File) : JatekMotor
+        
+        ' --- Observer minta ---
+        + addPropertyChangeListener(pcl) : void
     }
 }
 
@@ -51,16 +66,29 @@ package "1. Model" {
 package "2. View" {
     class ReversiFrame {
         - motor : JatekMotor
+        - tablaPanel : TablaPanel
         - statusLabel : JLabel
         - scoreLabel : JLabel
+        
         + ReversiFrame(motor)
+        
+        ' --- Menü eseménykezelők (ÚJ) ---
+        - mentesFuttatasa() : void
+        - betoltesFuttatasa() : void
+        
         + propertyChange(evt) : void
     }
     
     class TablaPanel {
         - motor : JatekMotor
+        - controller : ReversiController
+        
         + TablaPanel(motor)
         + getMezoMeret() : int
+        
+        ' --- Modell csere (ÚJ) ---
+        + setModel(ujMotor : JatekMotor) : void
+        
         # paintComponent(g) : void
         + propertyChange(evt) : void
     }
@@ -92,14 +120,29 @@ Jatekos --|> Szemely
 ReversiFrame ..|> java.beans.PropertyChangeListener
 TablaPanel ..|> java.beans.PropertyChangeListener
 
-' Aggregáció/Asszociáció (Tartalmazás)
-JatekMotor "1" *-- "1" Tabla : táblát tartalmaz
-JatekMotor "1" -- "2" Jatekos : játékosokat tartalmaz
+' Kompozíció és Asszociáció
+JatekMotor "1" *-- "1" Tabla : tartalmazza
+JatekMotor "1" o-- "2" Jatekos : ismeri a játékosokat
 
-ReversiFrame *-- TablaPanel : tartalmazza a panelt
-ReversiFrame -- JatekMotor : figyeli
+ReversiFrame *-- TablaPanel : tartalmazza
+ReversiFrame o-- JatekMotor : figyeli / használja
 
-ReversiController -- JatekMotor : vezérli a motort
-ReversiController -- TablaPanel : használja a panel méretét
+TablaPanel o-- ReversiController : vezérlőt használ
+ReversiController o-- JatekMotor : vezérli
+ReversiController o-- TablaPanel : olvassa a méretét
+
+' Megjegyzés a betöltéshez
+note right of JatekMotor::betoltes
+  Statikus gyár metódus:
+  Beolvassa a TXT-t és
+  visszaad egy új 
+  JatekMotor példányt.
+end note
+
+note right of TablaPanel::setModel
+  Lecseréli a referenciát
+  és az egérfigyelőt 
+  az új motorra.
+end note
 
 @enduml

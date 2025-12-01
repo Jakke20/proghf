@@ -1,17 +1,24 @@
 package model;
 
-// Változtatások értesítésére Observer helyett (elavult API)
+// Változtatások értesítésére
 import java.beans.PropertyChangeSupport;
 import java.beans.PropertyChangeListener;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.io.Serializable;
 
 // A játék logikáját megvalósító JátékMotor osztály
-public class JatekMotor {
+public class JatekMotor implements Serializable{
     private Tabla tabla;        // Egy tábla
     private Jatekos jatekos1;   // Első Játékos
     private Jatekos jatekos2;   // Második Játékos
     private Jatekos aktJatekos; // Éppen soron következő aktuális játékos
     private String uzenet;      // Üzenet amit szeretnénk adni/kiíratni
-    private PropertyChangeSupport support;// Változtatásokról értesítő változó
+    private transient PropertyChangeSupport support;// Változtatásokról értesítő változó, nem kerül mentésre
 
     // Konstruktor
     public JatekMotor(String nev1, String nev2) {
@@ -94,6 +101,28 @@ public class JatekMotor {
     public Jatekos getJatekos2() { return jatekos2; }
     public String getUzenet() { return uzenet; }
     
+    // Ezt a metódust hívjuk meg betöltés után, hogy újra legyen support objektum
+    private void initSupport() {
+      if (support == null) {
+            support = new PropertyChangeSupport(this);
+        }
+    }
+
+    // Mentést végző metódus
+    public void mentes(File file) throws IOException {
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(file))) {
+            oos.writeObject(this); // A teljes JatekMotor objektumot mentjük
+        }
+    }
+
+    // Betöltést végző metódus statikus, mert új motort ad vissza
+    public static JatekMotor betoltes(File file) throws IOException, ClassNotFoundException {
+        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(file))) {
+            JatekMotor betoltottMotor = (JatekMotor) ois.readObject(); // Objektum betöltése
+            betoltottMotor.initSupport(); // Support inicializálása betöltés után
+            return betoltottMotor; // Visszaadjuk a betöltött motort
+        }
+    }
     // Figyelő hozzáadása, hogy a View komponensek majd meghívhassák
     public void addPropertyChangeListener(PropertyChangeListener pcl) {
         support.addPropertyChangeListener(pcl);

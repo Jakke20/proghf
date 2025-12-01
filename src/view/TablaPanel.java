@@ -16,15 +16,28 @@ import java.beans.PropertyChangeListener;
 // TablaPanel osztály, mely a Tábla grafikus megjelenítésére szolgáló JPanel
 // Implementálja a PropertyChangeListener interfészt hogy reagáljon a JátékMotor változásaira
 public class TablaPanel extends JPanel implements PropertyChangeListener {
-    // Referencia a játék logikájára
+    // Referencia a játék logikájára és a kontrollerhez
     private JatekMotor motor;
+    private ReversiController controller;
 
     public TablaPanel(JatekMotor motor) {
         this.motor = motor;
         motor.addPropertyChangeListener(this); // Feliratkozás az állapotváltozásokra
         // Controller hozzáadása, ami kezeli az egérkattintásokat
-        this.addMouseListener(new ReversiController(motor, this));
+        this.controller = new ReversiController(motor, this);
+        this.addMouseListener(controller);
         this.setBackground(new Color(0, 90, 0)); // Zöld háttér
+    }
+
+    public void setMotor(JatekMotor motor) {
+        this.motor = motor; // Frissíti a JátékMotort
+        this.motor.addPropertyChangeListener(this); // Feliratkozás az új motor változásaira
+        // Frissíti a controllert is az új motorral
+        this.removeMouseListener(controller);
+        this.controller = new ReversiController(motor, this);
+        this.addMouseListener(controller);
+        // Újrajzolja a panelt
+        repaint();
     }
 
     // Minden frissítésnél újrarajzolja a panelt

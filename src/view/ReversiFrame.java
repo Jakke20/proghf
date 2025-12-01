@@ -1,23 +1,21 @@
 package view;
 
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.beans.PropertyChangeListener;
+import java.io.File;
+import java.beans.PropertyChangeEvent;
 
 import model.JatekMotor;
 import model.Tabla;
-
-import java.awt.BorderLayout;
-import java.awt.Dimension;
-import java.awt.Font;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeEvent;
 
 // ReversiFrame a fő ablakot reprezentáló JFrame osztály
 public class ReversiFrame extends JFrame implements PropertyChangeListener{
     private JatekMotor motor; // Referencia modelre
     private JLabel statusLabel; // A soron lévő játékost és az üzeneteket megjelenítő felirat
     private JLabel scoreLabel; // A játékosok aktuális pontszámát megjelenítő felirat
+    private TablaPanel tablaPanel; // A tábla grafikus megjelenítésére szolgáló panel
 
     // Konstruktor Beállítja az ablakot és a komponenseket
     public ReversiFrame(JatekMotor motor) {
@@ -32,8 +30,34 @@ public class ReversiFrame extends JFrame implements PropertyChangeListener{
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); // Bezárja a programot, ha az ablakot bezárják
         setLayout(new BorderLayout()); // A fő elrendezést BorderLayout-ra állítja
 
+        // Menü létrehozása a mentéshez és betöltéshez
+        JMenuBar menuBar = new JMenuBar();
+        JMenu fajlMenu = new JMenu("Fájl");
+        
+        // Mentés és betöltés menüpontok
+        JMenuItem mentesItem = new JMenuItem("Mentés");
+        mentesItem.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                mentesFuttatasa(); // mentés metódus meghívása
+            }
+        });
+        JMenuItem betoltesItem = new JMenuItem("Betöltés");
+        betoltesItem.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                betoltesFuttatasa(); // betöltés metódus meghívása
+            }
+        });
+
+        //hozzáadás a fájl menühöz
+        fajlMenu.add(mentesItem);
+        fajlMenu.add(betoltesItem);
+        menuBar.add(fajlMenu);
+        setJMenuBar(menuBar);
+
         // Játéktábla hozzáadása a CENTER pozícióra
-        TablaPanel tablaPanel = new TablaPanel(motor);
+        tablaPanel = new TablaPanel(motor);
         tablaPanel.setPreferredSize(new Dimension(500, 500)); // Beállítja az ajánlott méretet
         add(tablaPanel, BorderLayout.CENTER); // Hozzáadja az ablak közepéhez
 
@@ -59,6 +83,51 @@ public class ReversiFrame extends JFrame implements PropertyChangeListener{
         setVisible(true); // Láthatóvá teszi az ablakot
         
         motor.kezdoAllapotMegjelenitese();; // Kezdő állapot megjelenítése
+    }
+
+    // Mentés kezelése
+    private void mentesFuttatasa() {
+        JFileChooser fileChooser = new JFileChooser(); // Fájl választó létrehozása
+        if (fileChooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
+            File file = fileChooser.getSelectedFile(); // Kiválasztott fájl
+            try {
+                motor.mentes(file); // Mentés meghívása a Model-ben
+                JOptionPane.showMessageDialog(this, "Sikeres mentés!");
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Hiba a mentés során: " + ex.getMessage());
+                ex.printStackTrace();
+            }
+        }
+    }
+
+    // Betöltés kezelése
+    private void betoltesFuttatasa() {
+        JFileChooser fileChooser = new JFileChooser();
+        if (fileChooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+            File file = fileChooser.getSelectedFile();
+            try {
+                // 1. Betöltjük az új motort
+                JatekMotor ujMotor = JatekMotor.betoltes(file);
+                
+                // 2. Kicseréljük a referenciát a Frame-ben
+                this.motor = ujMotor;
+                
+                // 3. Újra feliratkozunk a Frame-el
+                this.motor.addPropertyChangeListener(this);
+                
+                // 4. Frissítjük a TablaPanelt az új motorral
+                tablaPanel.setMotor(ujMotor);
+                
+                // 5. Frissítjük a GUI-t manuálisan az új adatokkal
+                motor.kezdoAllapotMegjelenitese();
+                
+                JOptionPane.showMessageDialog(this, "Sikeres betöltés!");
+                
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Hiba a betöltés során: " + ex.getMessage());
+                ex.printStackTrace();
+            }
+        }
     }
 
     // A PropertyChangeListener interfész implementációja, frissítés a Model változásakor

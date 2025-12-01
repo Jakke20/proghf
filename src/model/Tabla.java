@@ -1,7 +1,8 @@
 package model;
+import java.io.Serializable;
 
 // A játéktábláját megvalósító osztály
-public class Tabla {
+public class Tabla implements Serializable{
     public static final int MERET = 8; // 8x8 táblaméret
     public static final int URES = 0; // Üres mezők értéke
     public static final int FEKETE = 1; // Fekete korong mezők értéke
